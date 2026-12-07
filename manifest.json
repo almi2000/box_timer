@@ -1,25 +1,16 @@
 {
-  "name": "Box Timer",
+  "id": "./",
+  "name": "Box Timer · Rundentimer",
   "short_name": "Box Timer",
-  "description": "Training Timer for rounds and pauses",
-  "start_url": "/box_timer/",
-  "scope": "/box_timer/",
+  "description": "Rundentimer für Boxen, Sparring und Intervalle.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0a0a0a",
-  "theme_color": "#e63946",
+  "background_color": "#151816",
+  "theme_color": "#151816",
   "icons": [
-    {
-      "src": "/box_timer/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/box_timer/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

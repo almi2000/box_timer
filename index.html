@@ -1,563 +1,368 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de" data-phase="ready">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#e63946">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Box Timer">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <title>Box Timer</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#151816">
+  <meta name="description" content="Ein klarer, lauter Rundentimer fürs Boxtraining.">
+  <title>Box Timer · Rundentimer</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0a0a0a;
-      color: #fff;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 2rem;
-    }
-    h1 { font-size: 2rem; margin-bottom: 2rem; letter-spacing: 0.1em; }
-
-    .settings {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1rem;
-      margin-bottom: 2rem;
-      width: 100%;
-      max-width: 700px;
-    }
-    .setting-group {
-      background: #1a1a1a;
-      border-radius: 12px;
-      padding: 1rem;
-      text-align: center;
-    }
-    .setting-group label {
-      display: block;
-      font-size: 0.75rem;
-      color: #888;
-      margin-bottom: 0.5rem;
-    }
-    .setting-group input {
-      width: 100%;
-      background: #0a0a0a;
-      border: 1px solid #333;
-      border-radius: 8px;
-      color: #fff;
-      font-size: 1.3rem;
-      padding: 0.4rem;
-      text-align: center;
-    }
-    .controls {
-      display: flex;
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-    button {
-      background: #e63946;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: bold;
-      padding: 0.75rem 2rem;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    button:hover { background: #c1121f; }
-    button.reset { background: #333; }
-    button.reset:hover { background: #444; }
-
-    .timer-display {
-      font-size: 6rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.05em;
-    }
-    .phase {
-      font-size: 1.5rem;
-      margin: 1rem 0;
-      text-transform: uppercase;
-      letter-spacing: 0.2em;
-      height: 2rem;
-    }
-    .phase.ready { color: #fca311; }
-    .phase.prep { color: #fca311; }
-    .phase.round { color: #e63946; }
-    .phase.pause { color: #2a9d8f; }
-    .phase.done { color: #06d6a0; }
-
-    .progress-bar {
-      width: 100%;
-      max-width: 600px;
-      height: 8px;
-      background: #1a1a1a;
-      border-radius: 4px;
-      margin-top: 1.5rem;
-      overflow: hidden;
-    }
-    .progress-bar .fill {
-      height: 100%;
-      transition: width 0.1s linear;
-    }
-    .fill.round { background: #e63946; }
-    .fill.pause { background: #2a9d8f; }
-    .fill.prep { background: #fca311; }
-
-    .round-counter {
-      margin-top: 1rem;
-      font-size: 1.2rem;
-      color: #888;
-    }
-
-    .sound-toggle {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 1rem;
-      font-size: 0.9rem;
-      color: #888;
-      cursor: pointer;
-    }
-    .sound-toggle input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: #e63946;
-    }
-    .sound-toggle + .sound-toggle {
-      margin-top: 0.5rem;
-    }
-
-    .flash-overlay {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: #fff;
-      opacity: 0;
-      z-index: 9999;
-      transition: opacity 0.12s ease-out;
-    }
-    .flash-overlay.active {
-      opacity: 0.9;
-      transition: none;
-    }
-
-    @media (max-width: 600px) {
-      .settings { grid-template-columns: repeat(2, 1fr); }
-      .timer-display { font-size: 4rem; }
-    }
+    :root { color-scheme: dark; --bg:#151816; --ink:#f4f5ea; --muted:#abad9f; --line:#40453c; --panel:#20241f; --cue:#def265; --r:16px; }
+    :root[data-phase=prep] { --cue:#ffd080; }
+    :root[data-phase=rest] { --cue:#9ee1eb; }
+    :root[data-phase=done] { --cue:#def265; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; min-height:100svh; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums; }
+    button,input { font:inherit; }
+    button { color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    button:focus-visible,input:focus-visible { outline:2px solid var(--cue); outline-offset:4px; }
+    button:disabled { cursor:not-allowed; opacity:.55; }
+    .shell { max-width:740px; min-height:100vh; min-height:100svh; margin:auto; padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)); display:flex; flex-direction:column; }
+    .top { display:flex; align-items:center; justify-content:space-between; min-height:48px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:.105em; font-style:italic; font-size:.93rem; white-space:nowrap; }
+    .brand-mark { display:grid; place-items:center; height:33px; width:34px; border:1px solid var(--line); border-radius:8px; color:#def265; }
+    .icon-button { min-width:46px; min-height:46px; display:grid; place-items:center; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+    .icon-button:hover,.ghost:hover { border-color:var(--muted); }
+    main { flex:1; display:flex; flex-direction:column; justify-content:center; padding-block:clamp(26px,7vh,80px); }
+    .timer-card { position:relative; isolation:isolate; overflow:hidden; border:1px solid var(--line); background:var(--panel); border-radius:var(--r); }
+    .timer-card::after { content:""; pointer-events:none; position:absolute; z-index:-1; right:-8%; top:-45%; width:42%; height:200%; transform:rotate(23deg); background:repeating-linear-gradient(90deg,transparent 0 19px,#fff 20px 21px,transparent 22px 32px); opacity:.028; }
+    .card-top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:clamp(16px,4vw,26px); }
+    .badge { display:inline-flex; align-items:center; gap:8px; font-size:.69rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--cue); }
+    .badge::before { content:""; width:7px; height:7px; flex:none; border-radius:50%; background:currentColor; }
+    .rounds { color:var(--muted); font-size:.76rem; font-weight:800; letter-spacing:.055em; text-transform:uppercase; white-space:nowrap; }
+    .clock { margin:clamp(14px,4vh,42px) 0; text-align:center; font-size:clamp(4rem,19vw,10rem); font-family:"Arial Black",system-ui,sans-serif; font-weight:900; line-height:1; letter-spacing:-.092em; white-space:nowrap; padding-right:.092em; }
+    .card-bottom { padding:0 clamp(16px,4vw,26px) clamp(17px,4vw,27px); }
+    .track { background:var(--line); height:5px; border-radius:4px; overflow:hidden; }
+    .track i { display:block; background:var(--cue); width:100%; height:100%; transform:scaleX(0); transform-origin:left; }
+    .cue-flash .track { box-shadow:0 0 0 3px var(--cue); }
+    .meta { display:flex; justify-content:space-between; align-items:center; min-height:42px; margin:6px 0 10px; gap:10px; font-size:.77rem; color:var(--muted); }
+    .meta span:last-child { text-align:right; }
+    .controls { display:grid; grid-template-columns:minmax(0,1fr) 62px; gap:10px; }
+    .primary { min-height:65px; border:0; border-radius:11px; background:#def265; color:#191e0f; font-weight:900; letter-spacing:.075em; text-transform:uppercase; }
+    .primary:hover { background:#ebf78d; }
+    .primary:active,.ghost:active,.icon-button:active { transform:translateY(1px); }
+    .ghost { display:grid; place-items:center; border:1px solid var(--line); border-radius:11px; background:var(--panel); min-height:48px; }
+    .frame-footer { color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:.72rem; font-weight:650; }
+    .frame-footer > span:first-child { letter-spacing:.08em; }
+    .frame-footer .keyboard { display:none; }
+    @media(pointer:fine) { .frame-footer .keyboard { display:inline; } }
+    .test-link { padding:8px 0; border:0; background:none; min-height:44px; font-weight:750; color:var(--ink); }
+    dialog { width:min(500px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); background:#252a24; color:var(--ink); border:1px solid var(--line); border-radius:var(--r); padding:20px; overflow:auto; }
+    dialog::backdrop { background:#090b09d9; }
+    .dialog-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+    h1,h2,p { margin:0; }
+    .dialog-top h2 { font-size:1.25rem; }
+    fieldset { border:0; padding:0; margin:0 0 15px; min-width:0; }
+    legend { color:var(--muted); font-size:.8rem; font-weight:750; margin-bottom:8px; }
+    .presets,.inputs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .presets button { min-height:44px; border:1px solid var(--line); border-radius:8px; background:#191d18; font-weight:750; font-size:.78rem; }
+    .presets button[aria-pressed=true] { border-color:#def265; color:#def265; }
+    .inputs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .inputs label { display:grid; gap:6px; color:var(--muted); font-size:.8rem; }
+    .inputs input { width:100%; padding:9px; min-height:46px; background:#191d18; border:1px solid var(--line); border-radius:8px; color:var(--ink); }
+    .check { min-height:42px; display:flex; align-items:center; gap:10px; font-size:.88rem; }
+    .check > input { width:18px; height:18px; margin:0; accent-color:#def265; flex:none; }
+    .range { min-height:43px; display:grid; grid-template-columns:auto 1fr; align-items:center; gap:12px; font-size:.83rem; }
+    .range input { min-width:0; width:100%; accent-color:#def265; }
+    .dialog-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:12px; }
+    .dialog-actions .primary { min-height:48px; }
+    .sr-only { position:absolute; overflow:hidden; clip-path:inset(50%); width:1px; height:1px; white-space:nowrap; }
+    @media(max-width:370px) { .shell{padding-inline:12px}.rounds{font-size:.65rem}.meta{font-size:.69rem} }
+    @media (max-height:515px) and (orientation:landscape) { .shell{padding-block:8px} main{padding-block:8px} .clock{font-size:clamp(3rem,16vh,6rem);margin:6px 0} .card-top,.card-bottom{padding:10px 16px} .primary{min-height:50px} }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
   </style>
 </head>
 <body>
-  <h1>⚡ BOX TIMER</h1>
-
-  <div class="settings">
-    <div class="setting-group">
-      <label>Vorbereitung (Sek)</label>
-      <input type="number" id="prepTime" value="10" min="0" step="5">
+<div class="shell">
+  <header class="top">
+    <h1 class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg width="20" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 8h16M4 12h16M4 16h16M5 6v12m14-12v12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></span>
+      BOX TIMER
+    </h1>
+    <button id="settings" class="icon-button" type="button" aria-label="Training einstellen" title="Training einstellen">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#20241f"/><circle cx="15" cy="17" r="2.5" fill="#20241f"/></svg>
+    </button>
+  </header>
+  <main aria-label="Rundentimer">
+    <section class="timer-card" id="timerCard" aria-label="Trainingsstatus">
+      <div class="card-top">
+        <span id="phase" class="badge" role="status">Bereit</span>
+        <span id="round" class="rounds">12 Runden</span>
+      </div>
+      <div class="clock" id="clock" role="timer">03:00</div>
+      <div class="card-bottom"><div class="track" aria-hidden="true"><i id="progress"></i></div></div>
+    </section>
+    <div class="meta"><span id="summary">3:00 Runde · 1:00 Pause</span><span id="next"></span></div>
+    <div class="controls">
+      <button class="primary" type="button" id="toggle">Training starten</button>
+      <button class="ghost" type="button" id="reset" aria-label="Training zurücksetzen" title="Zurücksetzen" disabled>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v6h6M4.4 11a8 8 0 1 1 .8 6.6"/></svg>
+      </button>
     </div>
-    <div class="setting-group">
-      <label>Runde (Sekunden)</label>
-      <input type="number" id="roundTime" value="180" min="10" step="10">
+  </main>
+  <footer class="frame-footer">
+    <span>RUNDEN &amp; PAUSEN</span>
+    <span class="keyboard">Leertaste: Start / Pause</span>
+    <button class="test-link" type="button" id="quickTest">Ton testen</button>
+  </footer>
+  <p class="sr-only" id="audioStatus" role="status"></p>
+</div>
+
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <form id="configForm">
+    <div class="dialog-top"><h2 id="dialogTitle">Training einstellen</h2><button id="close" class="icon-button" type="button" aria-label="Einstellungen schließen">✕</button></div>
+    <fieldset id="timings">
+      <legend>Training</legend>
+      <div class="presets">
+        <button type="button" data-preset="boxen">Boxen</button>
+        <button type="button" data-preset="sparring">Sparring</button>
+        <button type="button" data-preset="intervalle">Intervalle</button>
+      </div>
+      <div class="inputs" style="margin-top:10px">
+        <label>Runden <input name="rounds" type="number" min="1" max="99" step="1" required inputmode="numeric"></label>
+        <label>Runde (Sek.) <input name="work" type="number" min="5" max="3600" step="1" required inputmode="numeric"></label>
+        <label>Pause (Sek.) <input name="rest" type="number" min="0" max="3600" step="1" required inputmode="numeric"></label>
+        <label>Countdown (Sek.) <input name="prep" type="number" min="0" max="120" step="1" required inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Signale</legend>
+      <label class="check"><input type="checkbox" name="enabled"> Signalton</label>
+      <label class="range">Lautstärke <input type="range" name="volume" min="0" max="100" step="5" aria-label="Lautstärke"></label>
+      <label class="check"><input type="checkbox" name="vibrate"> Vibration (wenn unterstützt)</label>
+      <label class="check"><input type="checkbox" name="random"> Zufallssignale in der Runde (5–17 s)</label>
+    </fieldset>
+    <div class="dialog-actions">
+      <button class="ghost" id="soundTest" type="button">Ton testen</button>
+      <button class="primary" type="submit">Übernehmen</button>
     </div>
-    <div class="setting-group">
-      <label>Pause (Sekunden)</label>
-      <input type="number" id="pauseTime" value="60" min="5" step="5">
-    </div>
-    <div class="setting-group">
-      <label>Anzahl Runden</label>
-      <input type="number" id="totalRounds" value="12" min="1" step="1">
-    </div>
-  </div>
-
-  <div class="controls">
-    <button onclick="startTimer()">▶ START</button>
-    <button onclick="pauseTimer()">⏸ PAUSE</button>
-    <button class="reset" onclick="resetTimer()">↺ RESET</button>
-  </div>
-
-  <div class="phase ready" id="phaseLabel">Bereit</div>
-  <div class="timer-display" id="timerDisplay">00:00</div>
-  <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
-  <div class="round-counter" id="roundCounter">Runde 0 / 12</div>
-
-  <label class="sound-toggle">
-    <input type="checkbox" id="soundEnabled" checked>
-    🔔 Signalton bei Phasenende
-  </label>
-
-  <label class="sound-toggle">
-    <input type="checkbox" id="randomBeepEnabled">
-    🎯 Zufällige Signale in Runden (5-17s)
-  </label>
-
-  <label class="sound-toggle">
-    <input type="checkbox" id="vibrateEnabled" checked>
-    📳 Vibration bei Signalen
-  </label>
-
-  <div class="flash-overlay" id="flashOverlay"></div>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/box_timer/sw.js').catch(() => {});
+  </form>
+</dialog>
+<script src="./sound.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const defaults = { rounds:12, work:180, rest:60, prep:10, enabled:true, volume:90, vibrate:true, random:false };
+  const presets = { boxen:{rounds:12,work:180,rest:60,prep:10}, sparring:{rounds:6,work:180,rest:60,prep:10}, intervalle:{rounds:8,work:30,rest:15,prep:5} };
+  const key = 'box-timer.training.v2';
+  const form = $('configForm');
+  const dialog = $('dialog');
+  const input = name => form.elements.namedItem(name);
+  function bounded(value, fallback, min, max) {
+    return Number.isInteger(value) ? Math.min(max, Math.max(min, value)) : fallback;
+  }
+  function sanitize(value) {
+    const v = value && typeof value === 'object' ? value : {};
+    const numeric = { rounds:[1,99], work:[5,3600], rest:[0,3600], prep:[0,120], volume:[0,100] };
+    const out = { ...defaults };
+    for (const [k,[min,max]] of Object.entries(numeric)) out[k] = bounded(v[k],defaults[k],min,max);
+    for (const k of ['enabled','vibrate','random']) if (typeof v[k] === 'boolean') out[k] = v[k];
+    return out;
+  }
+  let config = { ...defaults };
+  try { config = sanitize(JSON.parse(localStorage.getItem(key))); } catch {}
+  let schedule = [], position = 0, deadline = 0, pausedLeft = 0, mode = 'ready';
+  let scheduledTick = null, randomDue = Infinity, wake = null, wakePending = false, flashTimer = null;
+  const now = () => Date.now();
+  function format(seconds) {
+    return String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0');
+  }
+  const labels = { ready:'Bereit', prep:'Countdown', work:'Boxen', rest:'Pause', done:'Geschafft' };
+  const cueLabel = { prep:'Countdown', work:'Boxen', rest:'Pause' };
+  const pulse = { prep:[90], start:[180,100,180], rest:[380], done:[160,80,160,80,430], random:[65] };
+  let described = '';
+  function describe(text) {
+    if (described !== text) { $('phase').textContent = text; described = text; }
+  }
+  function render(t = now()) {
+    const item = schedule[position];
+    const phase = mode === 'ready' || mode === 'done' ? mode : item.kind;
+    const left = mode === 'ready' ? config.work * 1000 : mode === 'paused' ? pausedLeft : mode === 'done' ? 0 : Math.max(0, deadline - t);
+    document.documentElement.dataset.phase = phase;
+    describe(mode === 'paused' ? 'Angehalten · ' + labels[phase] : labels[phase]);
+    $('clock').textContent = format(Math.ceil(left / 1000));
+    $('round').textContent = mode === 'ready' ? config.rounds + ' Runden' : mode === 'done' ? config.rounds + ' / ' + config.rounds + ' Runden' : 'Runde ' + item.round + ' / ' + config.rounds;
+    $('progress').style.transform = 'scaleX(' + (mode === 'ready' ? 0 : mode === 'done' ? 1 : Math.min(1,Math.max(0,1 - left / item.ms))) + ')';
+    $('summary').textContent = format(config.work) + ' Runde · ' + format(config.rest) + ' Pause';
+    const after = schedule[position + 1];
+    $('next').textContent = mode === 'ready' ? (config.prep ? config.prep + ' s Countdown' : '') : mode === 'done' ? 'Training beendet' : after ? 'Danach: ' + cueLabel[after.kind] : 'Letzte Runde';
+    $('toggle').textContent = { ready:'Training starten', running:'Anhalten', paused:'Fortsetzen', done:'Neu starten' }[mode];
+    $('reset').disabled = mode === 'ready';
+  }
+  function signal(cue) {
+    if (config.enabled && config.volume > 0) {
+      try { window.BoxSound?.setVolume(config.volume / 100); window.BoxSound?.play(cue); } catch {}
     }
-    let interval = null;
-    let currentRound = 0;
-    let isRunning = false;
-    let isPaused = false;
-    let currentPhase = 'ready'; // ready, prep, round, pause, done
-    let remaining = 0;          // Restsekunden der aktuellen Phase (einzige Quelle der Wahrheit)
-    let settings = null;        // beim Start eingefrorene Einstellungen
-    let randomBeepTimer = null;
-
-    let audioCtx = null;
-    let masterGain = null;
-
-    function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        // Master chain: pushed hard into a brickwall limiter so output stays
-        // as loud and consistent as possible on phone speakers without ugly clipping.
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 2.5;
-        const limiter = audioCtx.createDynamicsCompressor();
-        limiter.threshold.value = -3;
-        limiter.knee.value = 0;
-        limiter.ratio.value = 20;
-        limiter.attack.value = 0.001;
-        limiter.release.value = 0.05;
-        masterGain.connect(limiter);
-        limiter.connect(audioCtx.destination);
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+    if (config.vibrate) {
+      try { navigator.vibrate?.(pulse[cue]); } catch {}
     }
-
-    function soundOn() {
-      return document.getElementById('soundEnabled').checked;
-    }
-
-    // Screen Wake Lock: hält den Bildschirm an, solange der Timer läuft.
-    let wakeLock = null;
-
-    async function requestWakeLock() {
-      if (!('wakeLock' in navigator)) return;
+    const card = $('timerCard');
+    card.classList.add('cue-flash');
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => card.classList.remove('cue-flash'),230);
+  }
+  async function unlock() {
+    try { return !!window.BoxSound && (await window.BoxSound.unlock()) !== false; } catch { return false; }
+  }
+  async function testTone(volume) {
+    if (!volume) { $('audioStatus').textContent = 'Lautstärke steht auf null.'; return; }
+    if (await unlock()) {
       try {
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', () => { wakeLock = null; });
-      } catch (err) {
-        // z.B. wenn Akku zu niedrig oder nicht erlaubt – kein Grund zum Absturz
-      }
-    }
-
-    async function releaseWakeLock() {
-      if (wakeLock) {
-        try { await wakeLock.release(); } catch (err) {}
-        wakeLock = null;
-      }
-    }
-
-    // Der Lock geht verloren, wenn der Tab in den Hintergrund geht (z.B. Benachrichtigung).
-    // Sobald die App wieder sichtbar ist und der Timer läuft, neu anfordern.
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && isRunning) {
-        requestWakeLock();
-      }
-    });
-
-    // Schedule one oscillator note relative to "now", routed through the master limiter.
-    function note({ freq, start = 0, dur = 0.15, type = 'square', gain = 0.6, detune = 0 }) {
-      const t0 = audioCtx.currentTime + start;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
-      if (detune) osc.detune.value = detune;
-      osc.connect(g);
-      g.connect(masterGain);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(gain, t0 + 0.006); // punchy attack
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      osc.start(t0);
-      osc.stop(t0 + dur + 0.02);
-    }
-
-    // Bright metallic boxing-bell "ding" (layered partials).
-    function bell(offset) {
-      note({ freq: 1050, start: offset, dur: 0.5, type: 'square', gain: 0.5 });
-      note({ freq: 1580, start: offset, dur: 0.45, type: 'sine', gain: 0.5 });
-      note({ freq: 2100, start: offset, dur: 0.35, type: 'sine', gain: 0.35 });
-    }
-
-    // Low, harsh klaxon blast.
-    function buzzer(offset) {
-      note({ freq: 200, start: offset, dur: 0.6, type: 'sawtooth', gain: 0.55 });
-      note({ freq: 150, start: offset, dur: 0.6, type: 'square', gain: 0.4 });
-      note({ freq: 200, start: offset, dur: 0.6, type: 'sawtooth', gain: 0.4, detune: 10 });
-    }
-
-    // navigator.vibrate — makes signals impossible to miss on Android even if muted.
-    function vibrate(pattern) {
-      if (!document.getElementById('vibrateEnabled').checked) return;
-      if (navigator.vibrate) navigator.vibrate(pattern);
-    }
-
-    // Full-screen colour flash so phase changes are visually obvious too.
-    function flash(color, times = 1) {
-      const el = document.getElementById('flashOverlay');
-      let n = 0;
-      (function pulse() {
-        el.style.background = color;
-        el.classList.add('active');
-        setTimeout(() => {
-          el.classList.remove('active');
-          if (++n < times) setTimeout(pulse, 150);
-        }, 150);
-      })();
-    }
-
-    // Legacy helper kept for compatibility.
-    function playBeep(freq, duration) {
-      if (!soundOn()) return;
-      initAudio();
-      note({ freq, dur: duration, type: 'square', gain: 0.6 });
-    }
-
-    // Sharp double-blip, mid-high, clearly different from bell/buzzer.
-    function playRandomBeep() {
-      if (!document.getElementById('randomBeepEnabled').checked) return;
-      if (soundOn()) {
-        initAudio();
-        note({ freq: 1500, start: 0, dur: 0.09, type: 'square', gain: 0.6 });
-        note({ freq: 1500, start: 0.13, dur: 0.09, type: 'square', gain: 0.6 });
-      }
-      vibrate([70, 60, 70]);
-      flash('#fca311', 1);
-    }
-
-    function scheduleRandomBeep() {
-      if (randomBeepTimer) clearTimeout(randomBeepTimer);
-      if (!document.getElementById('randomBeepEnabled').checked) return;
-      const delay = 5000 + Math.random() * 12000; // 5-17 seconds
-      randomBeepTimer = setTimeout(() => {
-        playRandomBeep();
-        scheduleRandomBeep();
-      }, delay);
-    }
-
-    function stopRandomBeep() {
-      if (randomBeepTimer) {
-        clearTimeout(randomBeepTimer);
-        randomBeepTimer = null;
-      }
-    }
-
-    // Round ends → rest: low double klaxon blast + strong long buzz.
-    function playRoundEnd() {
-      if (soundOn()) { initAudio(); buzzer(0); buzzer(0.75); }
-      vibrate([700, 200, 700]);
-      flash('#2a9d8f', 2);
-    }
-
-    // Round begins → "box now": triple boxing bell.
-    function playStart() {
-      if (soundOn()) { initAudio(); bell(0); bell(0.32); bell(0.64); }
-      vibrate([450, 150, 450, 150, 450]);
-      flash('#e63946', 3);
-    }
-
-    // Workout finished: victory fanfare.
-    function playDone() {
-      if (soundOn()) {
-        initAudio();
-        bell(0); bell(0.3); bell(0.6);
-        note({ freq: 523, start: 1.0, dur: 0.25, type: 'square', gain: 0.5 });
-        note({ freq: 659, start: 1.2, dur: 0.25, type: 'square', gain: 0.5 });
-        note({ freq: 784, start: 1.4, dur: 0.25, type: 'square', gain: 0.5 });
-        note({ freq: 1047, start: 1.6, dur: 0.6, type: 'square', gain: 0.65 });
-      }
-      vibrate([300, 100, 300, 100, 300, 100, 600]);
-      flash('#06d6a0', 4);
-    }
-
-    function getSettings() {
-      return {
-        prepTime: parseInt(document.getElementById('prepTime').value) || 0,
-        roundTime: parseInt(document.getElementById('roundTime').value) || 180,
-        pauseTime: parseInt(document.getElementById('pauseTime').value) || 60,
-        totalRounds: parseInt(document.getElementById('totalRounds').value) || 12
-      };
-    }
-
-    function formatTime(seconds) {
-      const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-      const s = (seconds % 60).toString().padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    function updateDisplay(remaining, phase, round, totalRounds, phaseDuration) {
-      document.getElementById('timerDisplay').innerText = formatTime(remaining);
-      const phaseEl = document.getElementById('phaseLabel');
-      const fillEl = document.getElementById('progressFill');
-
-      if (phase === 'prep') {
-        phaseEl.innerText = `Vorbereitung ${round} / ${totalRounds}`;
-        phaseEl.className = 'phase prep';
-        fillEl.className = 'fill prep';
-      } else if (phase === 'round') {
-        phaseEl.innerText = `Runde ${round} / ${totalRounds}`;
-        phaseEl.className = 'phase round';
-        fillEl.className = 'fill round';
-      } else if (phase === 'pause') {
-        phaseEl.innerText = `Pause ${round} / ${totalRounds}`;
-        phaseEl.className = 'phase pause';
-        fillEl.className = 'fill pause';
-      }
-
-      document.getElementById('roundCounter').innerText = `Runde ${round} / ${totalRounds}`;
-      const pct = phaseDuration > 0 ? ((phaseDuration - remaining) / phaseDuration) * 100 : 0;
-      fillEl.style.width = pct + '%';
-    }
-
-    // Dauer der jeweiligen Phase in Sekunden.
-    function phaseDuration(phase) {
-      if (phase === 'prep')  return settings.prepTime;
-      if (phase === 'round') return settings.roundTime;
-      if (phase === 'pause') return settings.pauseTime;
-      return 0;
-    }
-
-    // Zentraler Ein-/Übergang in eine Phase: setzt Restzeit, spielt die passenden
-    // Signale und (neu-)plant die Zufallstöne. Das ist die einzige Stelle, an der
-    // Signale ausgelöst werden – dadurch gelten sie in JEDER Runde gleich.
-    function enterPhase(phase) {
-      currentPhase = phase;
-      remaining = phaseDuration(phase);
-
-      if (phase === 'round') {
-        playStart();          // Glocke = "los"
-        scheduleRandomBeep(); // Zufallstöne für DIESE Runde starten (auch Runde 2, 3, …)
-      } else if (phase === 'pause') {
-        playRoundEnd();       // Buzzer = Rundenende
-        stopRandomBeep();     // während der Pause keine Zufallstöne
-      }
-
-      updateDisplay(remaining, phase, currentRound, settings.totalRounds, phaseDuration(phase));
-    }
-
-    // Ein Sekundentakt. Zählt runter und schaltet an Phasengrenzen weiter.
-    function tick() {
-      remaining--;
-
-      if (remaining > 0) {
-        updateDisplay(remaining, currentPhase, currentRound, settings.totalRounds, phaseDuration(currentPhase));
+        window.BoxSound.setVolume(volume / 100);
+        window.BoxSound.play('start');
+        $('audioStatus').textContent = 'Testgong gestartet.';
         return;
-      }
-
-      if (currentPhase === 'prep') {
-        currentRound = 1;
-        enterPhase('round');
-      } else if (currentPhase === 'round') {
-        if (currentRound >= settings.totalRounds) {
-          finish();
-          return;
-        }
-        currentRound++;
-        enterPhase('pause');
-      } else if (currentPhase === 'pause') {
-        enterPhase('round');
-      }
+      } catch {}
     }
-
-    function startInterval() {
-      clearInterval(interval);
-      interval = setInterval(tick, 1000);
+    $('audioStatus').textContent = 'Der Browser konnte den Ton nicht abspielen.';
+  }
+  function nextRandom(t) { randomDue = t + 5000 + Math.random() * 12000; }
+  function enter(when, t) {
+    const item = schedule[position];
+    deadline = when + item.ms;
+    randomDue = Infinity;
+    if (item.kind === 'work' && config.random) nextRandom(t);
+  }
+  function buildSchedule() {
+    schedule = [];
+    if (config.prep) schedule.push({kind:'prep',round:1,ms:config.prep * 1000});
+    for (let round=1;round<=config.rounds;round++) {
+      schedule.push({kind:'work',round,ms:config.work * 1000});
+      if (round < config.rounds && config.rest) schedule.push({kind:'rest',round,ms:config.rest * 1000});
     }
-
-    function finish() {
-      clearInterval(interval);
-      interval = null;
-      stopRandomBeep();
-      isRunning = false;
-      isPaused = false;
-      currentPhase = 'done';
-      releaseWakeLock();
-      playDone();
-      document.getElementById('phaseLabel').innerText = '✅ FERTIG!';
-      document.getElementById('phaseLabel').className = 'phase done';
-      document.getElementById('timerDisplay').innerText = '00:00';
-      document.getElementById('roundCounter').innerText = `Alle ${settings.totalRounds} Runden geschafft!`;
-      document.getElementById('progressFill').style.width = '100%';
+  }
+  async function holdScreen() {
+    if (!navigator.wakeLock || wake || wakePending || document.visibilityState !== 'visible' || mode !== 'running') return;
+    wakePending = true;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (mode !== 'running' || document.visibilityState !== 'visible') await lock.release();
+      else { wake = lock; lock.addEventListener('release', () => { if (wake === lock) wake = null; }); }
+    } catch {} finally { wakePending = false; }
+  }
+  function releaseScreen() {
+    const lock = wake;
+    wake = null;
+    try { lock?.release().catch(() => {}); } catch {}
+  }
+  function stopCues() {
+    try { window.BoxSound?.cancel?.(); } catch {}
+    try { if (config.vibrate) navigator.vibrate?.(0); } catch {}
+  }
+  function cueFor(phase) { return phase === 'work' ? 'start' : phase; }
+  function queueTick() {
+    clearTimeout(scheduledTick);
+    if (mode === 'running') scheduledTick = setTimeout(tick, 90);
+  }
+  function tick() {
+    if (mode !== 'running') return;
+    const t = now();
+    let crossedAt = null;
+    while (mode === 'running' && t >= deadline) {
+      crossedAt = deadline;
+      position++;
+      if (position === schedule.length) { mode = 'done'; randomDue = Infinity; releaseScreen(); }
+      else enter(crossedAt,t);
     }
-
-    function startTimer() {
-      initAudio();
-      requestWakeLock();
-
-      if (isRunning) return; // läuft bereits
-
-      if (isPaused) {
-        // Fortsetzen: Restzeit und Phase sind erhalten geblieben.
-        isPaused = false;
-        isRunning = true;
-        if (currentPhase === 'round') scheduleRandomBeep();
-        startInterval();
-        return;
-      }
-
-      // Frischer Start
-      settings = getSettings();
-      currentRound = 1;
-      isRunning = true;
-      isPaused = false;
-      if (settings.prepTime > 0) {
-        enterPhase('prep');   // ohne Signal – nur Countdown "Vorbereitung"
-      } else {
-        enterPhase('round');  // direkt in Runde 1 inkl. Startsignal + Zufallstöne
-      }
-      startInterval();
+    if (crossedAt !== null && t - crossedAt < 1600) signal(mode === 'done' ? 'done' : cueFor(schedule[position].kind));
+    if (mode === 'running' && t >= randomDue) {
+      if (t - randomDue < 1300 && deadline - t > 1100) signal('random');
+      nextRandom(t);
     }
-
-    function pauseTimer() {
-      if (!isRunning) return;
-      clearInterval(interval);
-      interval = null;
-      stopRandomBeep();
-      isPaused = true;
-      isRunning = false;
-      releaseWakeLock();
-      // remaining & currentPhase bleiben erhalten → sauberes Fortsetzen.
+    render(t);
+    queueTick();
+  }
+  function activate() {
+    if (mode === 'running') {
+      tick();
+      if (mode !== 'running') return;
+      pausedLeft = Math.max(0, deadline - now()); mode = 'paused'; randomDue = Infinity;
+      stopCues(); releaseScreen(); queueTick(); render(); return;
     }
-
-    function resetTimer() {
-      stopRandomBeep();
-      releaseWakeLock();
-      clearInterval(interval);
-      interval = null;
-      currentRound = 0;
-      isRunning = false;
-      isPaused = false;
-      currentPhase = 'ready';
-      settings = getSettings();
-      remaining = settings.prepTime > 0 ? settings.prepTime : settings.roundTime;
-      document.getElementById('timerDisplay').innerText = formatTime(remaining);
-      document.getElementById('phaseLabel').innerText = 'Bereit';
-      document.getElementById('phaseLabel').className = 'phase ready';
-      document.getElementById('roundCounter').innerText = `Runde 0 / ${settings.totalRounds}`;
-      document.getElementById('progressFill').style.width = '0%';
-      document.getElementById('progressFill').className = 'fill';
+    const t = now();
+    const audio = config.enabled && config.volume > 0 ? unlock() : Promise.resolve(false);
+    if (mode === 'paused') {
+      deadline = t + pausedLeft; mode = 'running';
+      if (schedule[position].kind === 'work' && config.random) nextRandom(t);
+    } else {
+      buildSchedule(); position = 0; mode = 'running'; enter(t,t);
+      const firstDeadline = deadline, firstCue = cueFor(schedule[0].kind);
+      if (config.enabled && config.volume > 0) {
+        audio.then(() => { if (mode === 'running' && deadline === firstDeadline) signal(firstCue); });
+      } else signal(firstCue);
     }
-
-    // init
-    resetTimer();
-  </script>
+    holdScreen(); render(t); queueTick();
+  }
+  function reset() {
+    mode = 'ready'; schedule = []; position = 0; deadline = 0; randomDue = Infinity;
+    stopCues(); releaseScreen(); queueTick(); render();
+  }
+  function selectedPreset() {
+    for (const b of form.querySelectorAll('[data-preset]')) {
+      const p = presets[b.dataset.preset];
+      b.setAttribute('aria-pressed', String(Object.keys(p).every(k => Number(input(k).value) === p[k])));
+    }
+  }
+  function openSettings() {
+    for (const [k,v] of Object.entries(config)) {
+      const field = input(k);
+      if (typeof v === 'boolean') field.checked = v;
+      else field.value = v;
+    }
+    $('timings').disabled = mode === 'running' || mode === 'paused';
+    selectedPreset(); dialog.showModal();
+  }
+  for (const b of form.querySelectorAll('[data-preset]')) b.addEventListener('click', () => {
+    for (const [k,v] of Object.entries(presets[b.dataset.preset])) input(k).value = v;
+    selectedPreset();
+  });
+  form.addEventListener('input', selectedPreset);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const submitted = { ...config };
+    for (const k of Object.keys(config)) {
+      const field = input(k);
+      if (typeof config[k] === 'boolean') submitted[k] = field.checked;
+      else if (k === 'volume' || ! $('timings').disabled) submitted[k] = field.valueAsNumber;
+    }
+    const randomWas = config.random;
+    const vibrateWas = config.vibrate;
+    const soundWas = config.enabled;
+    config = sanitize(submitted);
+    if ((soundWas && !config.enabled) || config.volume === 0) { try { window.BoxSound?.cancel?.(); } catch {} }
+    if (vibrateWas && !config.vibrate) { try { navigator.vibrate?.(0); } catch {} }
+    if (mode === 'running' && schedule[position].kind === 'work' && config.random && !randomWas) nextRandom(now());
+    if (!config.random) randomDue = Infinity;
+    try { localStorage.setItem(key,JSON.stringify(config)); } catch {}
+    if (config.enabled && config.volume > 0) unlock();
+    if (mode === 'done') reset(); else render();
+    dialog.close();
+  });
+  dialog.addEventListener('click', e => { if (e.target === dialog) {
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  }});
+  $('close').addEventListener('click', () => dialog.close());
+  $('settings').addEventListener('click', openSettings);
+  $('toggle').addEventListener('click', activate);
+  $('reset').addEventListener('click', reset);
+  $('quickTest').addEventListener('click', () => testTone(config.volume));
+  $('soundTest').addEventListener('click', () => testTone(input('volume').valueAsNumber));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && mode === 'running') { tick(); holdScreen(); }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.code !== 'Space' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || dialog.open ||
+        (event.target !== document.body && event.target !== document.documentElement)) return;
+    event.preventDefault(); activate();
+  });
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+})();
+</script>
 </body>
 </html>
